@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starina | Portfolio</title>
+    <style>
+        :root {
+            --bg-main: #5872a7; --bg-panel: #fcf4c4; --text-light: #ffffff; --text-dark: #1a2436; 
+            --text-muted: #4a5c82; --accent-blue: #2c4273; --accent-yellow: #ffd166; 
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font-family); background-color: var(--bg-main); color: var(--text-light); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+        header { width: 95%; max-width: 1100px; margin: 20px auto; background-color: var(--bg-panel); border-radius: 10px; box-shadow: 0 8px 20px rgba(26, 36, 54, 0.3); position: sticky; top: 20px; z-index: 100; border: 2px solid var(--accent-blue); }
+        nav { padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 800; color: var(--accent-blue); text-decoration: none; text-transform: uppercase; letter-spacing: 2px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { color: var(--text-dark); text-decoration: none; font-size: 16px; font-weight: 700; transition: color 0.3s ease; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent-blue); text-decoration: underline; }
+        .lang-switch { display: flex; gap: 8px; }
+        .lang-switch button { background: transparent; border: 2px solid var(--accent-blue); color: var(--accent-blue); padding: 5px 12px; border-radius: 5px; cursor: pointer; font-weight: 700; transition: all 0.3s ease; }
+        .lang-switch button:hover, .lang-switch button.active-lang { background-color: var(--accent-blue); color: var(--text-light); }
+
+        main { flex-grow: 1; max-width: 1200px; margin: 0 auto; padding: 40px 20px; width: 100%; }
+        .gallery-title { text-align: center; font-size: 48px; color: var(--text-light); margin-bottom: 30px; text-transform: uppercase; letter-spacing: 3px; font-weight: 900; }
+
+        .filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-bottom: 40px; }
+        .filter-btn { background-color: var(--bg-panel); color: var(--text-dark); border: 3px solid var(--accent-blue); padding: 10px 25px; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: 700; transition: all 0.2s ease; text-transform: uppercase; box-shadow: 4px 4px 0px var(--accent-blue); }
+        .filter-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px var(--accent-blue); }
+        .filter-btn.active { background-color: var(--accent-blue); color: var(--text-light); }
+
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .gallery-item {
+            background: var(--bg-panel); border-radius: 5px; padding: 15px;
+            border: 3px solid var(--accent-blue); box-shadow: 8px 8px 0px var(--accent-blue);
+            display: none; animation: fadeIn 0.4s ease forwards;
+            transition: transform 0.2s ease; cursor: pointer;
+        }
+        .gallery-item:hover { transform: translate(-4px, -4px); box-shadow: 12px 12px 0px var(--accent-blue); }
+        .gallery-item.show { display: block; }
+        
+        .image-wrapper { width: 100%; border: 3px solid var(--accent-blue); border-radius: 3px; overflow: hidden; aspect-ratio: 1 / 1; position: relative;}
+        .image-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+        .gallery-item:hover img { transform: scale(1.05); }
+        
+        .image-wrapper::after { content: "📁 Открыть проект"; position: absolute; bottom: -50px; left: 0; width: 100%; background: rgba(44, 66, 115, 0.9); color: white; text-align: center; padding: 10px 0; font-weight: bold; transition: bottom 0.3s ease; text-transform: uppercase; font-size: 14px;}
+        .gallery-item:hover .image-wrapper::after { bottom: 0; }
+
+        .item-title { margin-top: 15px; font-size: 18px; font-weight: 800; color: var(--text-dark); text-align: center; text-transform: uppercase; }
+        .item-tag { font-size: 14px; color: var(--text-light); background-color: var(--accent-blue); padding: 3px 10px; border-radius: 3px; text-align: center; margin-top: 10px; display: inline-block; width: 100%; font-weight: bold; }
+
+        /* === 1. ОБНОВЛЕННЫЕ СТИЛИ ПАПКИ (Увеличена ширина) === */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(26, 36, 54, 0.85); backdrop-filter: blur(5px); justify-content: center; align-items: center; padding: 20px; }
+        
+        /* Ширина теперь 1200px вместо 900px */
+        .modal-content { background-color: var(--bg-panel); border: 4px solid var(--accent-blue); box-shadow: 16px 16px 0px var(--accent-blue); border-radius: 5px; max-width: 1200px; width: 100%; display: flex; flex-wrap: wrap; position: relative; max-height: 90vh; overflow-y: auto; }
+        
+        .close-btn { position: absolute; top: 10px; right: 20px; color: var(--accent-blue); font-size: 35px; font-weight: bold; cursor: pointer; z-index: 10; transition: color 0.2s; }
+        .close-btn:hover { color: var(--accent-yellow); text-shadow: 2px 2px 0px var(--accent-blue); }
+
+        /* Блок с картинкой занимает больше места (flex: 2) и показывает курсор лупы */
+        .modal-gallery { flex: 2; min-width: 300px; position: relative; background: #e8e0b3; border-right: 4px solid var(--accent-blue); display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .modal-gallery img { max-width: 100%; max-height: 70vh; object-fit: contain; border: 3px solid var(--accent-blue); border-radius: 3px; background: white; cursor: zoom-in; transition: transform 0.2s; }
+        .modal-gallery img:hover { transform: scale(1.02); }
+        
+        .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); background: var(--accent-blue); color: white; border: none; width: 40px; height: 40px; font-size: 20px; font-weight: bold; cursor: pointer; border-radius: 50%; box-shadow: 4px 4px 0px rgba(0,0,0,0.2); transition: all 0.2s; z-index: 5; }
+        .nav-btn:hover { background: var(--accent-yellow); color: var(--accent-blue); }
+        .prev-btn { left: 10px; }
+        .next-btn { right: 10px; }
+
+        .modal-info { flex: 1; min-width: 300px; padding: 30px; display: flex; flex-direction: column; }
+        .modal-info h2 { color: var(--accent-blue); font-size: 28px; text-transform: uppercase; margin-bottom: 10px; line-height: 1.2; }
+        .modal-date { display: inline-block; background: var(--accent-yellow); color: var(--text-dark); padding: 5px 12px; font-weight: 800; font-size: 14px; border: 2px solid var(--accent-blue); border-radius: 3px; margin-bottom: 20px; align-self: flex-start; }
+        .modal-info p { color: var(--text-dark); font-size: 16px; line-height: 1.6; font-weight: 600; flex-grow: 1; }
+
+        /* === 2. НОВЫЕ СТИЛИ ПОЛНОЭКРАННОГО РЕЖИМА === */
+        .fullscreen-overlay { display: none; position: fixed; z-index: 3000; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(10, 15, 25, 0.95); justify-content: center; align-items: center; overflow: auto; }
+        /* Само изображение в полном экране */
+        .fullscreen-overlay img { max-width: 90vw; max-height: 90vh; transition: transform 0.3s ease; cursor: zoom-in; border-radius: 5px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        .fs-close { position: fixed; top: 20px; right: 40px; font-size: 50px; color: white; font-weight: bold; cursor: pointer; z-index: 3010; transition: color 0.2s; }
+        .fs-close:hover { color: var(--accent-pink); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @media (max-width: 768px) {
+            header { width: 100%; border-radius: 0; top: 0; margin: 0; }
+            nav { flex-direction: column; gap: 15px; }
+            .modal-content { flex-direction: column; }
+            .modal-gallery { border-right: none; border-bottom: 4px solid var(--accent-blue); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="index.html" class="logo">Starina</a>
+            <div class="nav-links">
+                <a href="index.html" data-i18n="nav_home">Home</a>
+                <a href="about.html" data-i18n="nav_about">About me</a>
+                <a href="gallery.html" class="active" data-i18n="nav_gallery">Portfolio</a>
+                <a href="prices.html" data-i18n="nav_prices">Commissions</a>
+                <a href="socials.html" data-i18n="nav_socials">Socials</a>
+            </div>
+            <div class="lang-switch">
+                <button onclick="setLang('en')" id="btn-en">EN</button>
+                <button onclick="setLang('ru')" id="btn-ru" class="active-lang">RU</button>
+                <button onclick="setLang('uk')" id="btn-uk">UK</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <h1 class="gallery-title" data-i18n="gallery_title">Мои работы</h1>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterSelection('all')" data-i18n="filter_all">Все работы</button>
+            <button class="filter-btn" onclick="filterSelection('illustration')" data-i18n="filter_art">Иллюстрации</button>
+            <button class="filter-btn" onclick="filterSelection('concept')" data-i18n="filter_concept">Концепт-арты</button>
+            <button class="filter-btn" onclick="filterSelection('adopt')" data-i18n="filter_adopt">Адопты</button>
+            <button class="filter-btn" onclick="filterSelection('live2d')" data-i18n="filter_rig">Live2D Риг</button>
+        </div>
+
+        <div class="gallery-grid">
+            
+            <div class="gallery-item live2d show" onclick="openModal(this)"
+                 data-images="wizard-preview.jpg,wizard-concept.jpg,wizard-layers.jpg"
+                 data-date="Февраль 2026"
+                 data-title-ru="VTuber Модель Мага (Alexander)"
+                 data-desc-ru="Полный цикл работы на заказ: от набросков концепт-арта до слоистой PSD модели, подготовленной в Krita специально для риггинга в Live2D."
+                 data-title-en="Wizard VTuber Model (Alexander)"
+                 data-desc-en="Full commission cycle: from rough concept art sketches to a layered PSD model prepared in Krita specifically for Live2D rigging."
+                 data-title-uk="VTuber Модель Мага (Alexander)"
+                 data-desc-uk="Повний цикл роботи на замовлення: від начерків концепт-арту до шаруватої PSD моделі, підготовленої в Krita спеціально для ріггінгу в Live2D.">
+                
+                <div class="image-wrapper"><img src="wizard-preview.jpg" alt="Live2D Rigging"></div>
+                <div class="item-title">Wizard VTuber</div>
+                <span class="item-tag">#Live2D #Concept</span>
+            </div>
+
+            <div class="gallery-item concept show" onclick="openModal(this)"
+                 data-images="old-concept.jpg"
+                 data-date="2024 (Старая работа / Old Art)"
+                 data-title-ru="Дизайн персонажа (Архив)"
+                 data-desc-ru="Один из моих давних рисунков. Выставляю его как пример того, как раньше выглядели мои концепты."
+                 data-title-en="Character Design (Archive)"
+                 data-desc-en="One of my older drawings. I keep this here as an example of how my concept designs used to look."
+                 data-title-uk="Дизайн персонажа (Архів)"
+                 data-desc-uk="Один з моїх давніх малюнків. Виставляю його як приклад того, як раніше виглядали мої концепти.">
+                
+                <div class="image-wrapper"><img src="old-concept.jpg" alt="Concept Art"></div>
+                <div class="item-title">Character Design</div>
+                <span class="item-tag">#Concept Art</span>
+            </div>
+
+            <div class="gallery-item adopt show" onclick="openModal(this)"
+                 data-images="adopt-main.jpg,adopt-details.jpg"
+                 data-date="Июль 2026"
+                 data-title-ru="Аукцион Адопта"
+                 data-desc-ru="Дизайн персонажа для аукциона на YCH.Commishes."
+                 data-title-en="Adoptable Auction"
+                 data-desc-en="Character design for an auction on YCH.Commishes."
+                 data-title-uk="Аукціон Адопта"
+                 data-desc-uk="Дизайн персонажа для аукціону на YCH.Commishes.">
+                
+                <div class="image-wrapper"><img src="adopt-main.jpg" alt="Adoptable"></div>
+                <div class="item-title">Auction Adoptable</div>
+                <span class="item-tag">#Adopt</span>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Всплывающее окно (Папка) -->
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal(event)">&times;</span>
+            
+            <div class="modal-gallery">
+                <button id="prevBtn" class="nav-btn prev-btn" onclick="changeImage(-1)">&#10094;</button>
+                <!-- Добавлен вызов полноэкранного режима по клику -->
+                <img id="modalImage" src="" alt="Project Image" onclick="openFullscreen()" title="Нажмите, чтобы увеличить">
+                <button id="nextBtn" class="nav-btn next-btn" onclick="changeImage(1)">&#10095;</button>
+            </div>
+            
+            <div class="modal-info">
+                <h2 id="modalTitle">Заголовок</h2>
+                <span id="modalDate" class="modal-date">Дата</span>
+                <p id="modalDesc">Описание...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- === НОВОЕ: Полноэкранный режим просмотра === -->
+    <div id="fullscreenOverlay" class="fullscreen-overlay" onclick="closeFullscreen(event)">
+        <span class="fs-close" onclick="closeFullscreen(event)">&times;</span>
+        <!-- Клик по самой картинке запускает зум -->
+        <img id="fsImage" src="" alt="Fullscreen Image" onclick="toggleZoom(event)">
+    </div>
+
+    <script>
+        // Фильтрация
+        function filterSelection(category) {
+            let items = document.getElementsByClassName("gallery-item");
+            let btns = document.getElementsByClassName("filter-btn");
+            for (let i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+            event.currentTarget.classList.add("active");
+            for (let i = 0; i < items.length; i++) {
+                items[i].classList.remove("show");
+                if (category === "all" || items[i].classList.contains(category)) {
+                    setTimeout(() => items[i].classList.add("show"), 50);
+                }
+            }
+        }
+
+        // Логика папки (Модалки)
+        let currentImages = [];
+        let currentImgIndex = 0;
+        let currentProjectElement = null;
+
+        function openModal(element) {
+            currentProjectElement = element;
+            currentImages = element.getAttribute('data-images').split(',');
+            currentImgIndex = 0;
+            
+            updateModalImage();
+            updateModalText();
+            
+            document.getElementById('prevBtn').style.display = currentImages.length > 1 ? 'block' : 'none';
+            document.getElementById('nextBtn').style.display = currentImages.length > 1 ? 'block' : 'none';
+            
+            document.getElementById('projectModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateModalImage() {
+            document.getElementById('modalImage').src = currentImages[currentImgIndex].trim();
+        }
+
+        function changeImage(direction) {
+            currentImgIndex += direction;
+            if (currentImgIndex < 0) currentImgIndex = currentImages.length - 1;
+            if (currentImgIndex >= currentImages.length) currentImgIndex = 0;
+            updateModalImage();
+        }
+
+        function closeModal(event) {
+            // Если событие есть и клик был не по фону/крестику — игнорируем
+            if (event && event.target.id !== 'projectModal' && !event.target.classList.contains('close-btn')) return;
+            document.getElementById('projectModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // === НОВОЕ: Логика полноэкранного режима и зума ===
+        let isZoomed = false;
+
+        function openFullscreen() {
+            const fsImg = document.getElementById('fsImage');
+            // Копируем текущую картинку из папки в полноэкранный режим
+            fsImg.src = document.getElementById('modalImage').src; 
+            document.getElementById('fullscreenOverlay').style.display = 'flex';
+            
+            // Сбрасываем зум при каждом новом открытии
+            isZoomed = false;
+            fsImg.style.transform = 'scale(1)';
+            fsImg.style.cursor = 'zoom-in';
+        }
+
+        function closeFullscreen(event) {
+            // Закрываем, только если кликнули по черному фону или на крестик (а не по самой картинке)
+            if (event.target.id === 'fullscreenOverlay' || event.target.classList.contains('fs-close')) {
+                document.getElementById('fullscreenOverlay').style.display = 'none';
+            }
+        }
+
+        function toggleZoom(event) {
+            event.stopPropagation(); // Не дает экрану закрыться при клике на картинку
+            const fsImg = document.getElementById('fsImage');
+            
+            if (!isZoomed) {
+                // Приближаем
+                fsImg.style.transform = 'scale(2.5)';
+                fsImg.style.cursor = 'zoom-out';
+                isZoomed = true;
+            } else {
+                // Отдаляем обратно
+                fsImg.style.transform = 'scale(1)';
+                fsImg.style.cursor = 'zoom-in';
+                isZoomed = false;
+            }
+        }
+
+        // Мультиязычность
+        const translations = {
+            ru: { nav_home: "Главная", nav_about: "Обо мне", nav_gallery: "Портфолио", nav_prices: "Прайс-лист", nav_socials: "Соцсети", gallery_title: "Мои работы", filter_all: "Все работы", filter_art: "Иллюстрации", filter_concept: "Концепт-арты", filter_adopt: "Адопты", filter_rig: "Live2D Риг" },
+            uk: { nav_home: "Головна", nav_about: "Про мене", nav_gallery: "Портфоліо", nav_prices: "Прайс-лист", nav_socials: "Соцмережі", gallery_title: "Мої роботи", filter_all: "Всі роботи", filter_art: "Ілюстрації", filter_concept: "Концепт-арти", filter_adopt: "Адопти", filter_rig: "Live2D Ріг" },
+            en: { nav_home: "Home", nav_about: "About me", nav_gallery: "Portfolio", nav_prices: "Commissions", nav_socials: "Socials", gallery_title: "My Portfolio", filter_all: "All Works", filter_art: "Illustrations", filter_concept: "Concept Art", filter_adopt: "Adopts", filter_rig: "Live2D Rigging" }
+        };
+
+        function updateModalText() {
+            if (!currentProjectElement) return;
+            const lang = localStorage.getItem('preferredLanguage') || 'ru';
+            document.getElementById('modalTitle').textContent = currentProjectElement.getAttribute(`data-title-${lang}`);
+            document.getElementById('modalDesc').textContent = currentProjectElement.getAttribute(`data-desc-${lang}`);
+            document.getElementById('modalDate').textContent = currentProjectElement.getAttribute('data-date');
+        }
+
+        function setLang(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) el.innerHTML = translations[lang][key]; 
+            });
+            document.querySelectorAll('.lang-switch button').forEach(btn => btn.classList.remove('active-lang'));
+            document.getElementById(`btn-${lang}`).classList.add('active-lang');
+            localStorage.setItem('preferredLanguage', lang);
+            updateModalText();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => setLang(localStorage.getItem('preferredLanguage') || 'ru'));
+    </script>
+</body>
+</html>

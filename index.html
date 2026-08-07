@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Starina | VTuber & 2D Artist</title>
+    <style>
+        :root {
+            --bg-main: #5872a7; 
+            --bg-panel: #fcf4c4; 
+            --text-light: #ffffff; 
+            --text-dark: #1a2436; 
+            --text-muted: #4a5c82; 
+            --accent-blue: #2c4273; 
+            --accent-yellow: #ffd166; 
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-main);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-shape { position: absolute; z-index: -1; opacity: 0.15; }
+        .shape-1 { width: 400px; height: 400px; background-color: var(--bg-panel); top: 10%; left: -100px; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); }
+        .shape-2 { width: 300px; height: 300px; background-color: var(--accent-blue); bottom: 5%; right: 10%; border-radius: 50%; }
+
+        header {
+            width: 95%; max-width: 1100px; margin: 20px auto;
+            background-color: var(--bg-panel);
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(26, 36, 54, 0.3);
+            position: sticky; top: 20px; z-index: 1000;
+            border: 2px solid var(--accent-blue);
+        }
+
+        nav { padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 24px; font-weight: 800; color: var(--accent-blue); text-decoration: none; text-transform: uppercase; letter-spacing: 2px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { color: var(--text-dark); text-decoration: none; font-size: 16px; font-weight: 700; transition: color 0.3s ease; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent-blue); text-decoration: underline; }
+
+        .lang-switch { display: flex; gap: 8px; }
+        .lang-switch button { background: transparent; border: 2px solid var(--accent-blue); color: var(--accent-blue); padding: 5px 12px; border-radius: 5px; cursor: pointer; font-weight: 700; transition: all 0.3s ease; }
+        .lang-switch button:hover, .lang-switch button.active-lang { background-color: var(--accent-blue); color: var(--text-light); }
+
+        main { flex-grow: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+        .hero-container { max-width: 1100px; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 50px; flex-wrap: wrap; }
+
+        .hero-image { flex: 1.2; min-width: 300px; display: flex; justify-content: center; position: relative; }
+        .mascot { max-width: 100%; height: auto; max-height: 75vh; animation: float 4s ease-in-out infinite; z-index: 10; }
+
+        .hero-text {
+            flex: 1; min-width: 300px; animation: slideInRight 1s ease forwards;
+            background: var(--bg-panel); color: var(--text-dark);
+            padding: 40px; border-radius: 10px;
+            border: 3px solid var(--accent-blue);
+            box-shadow: 10px 10px 0px var(--accent-blue);
+        }
+
+        .greeting { color: var(--text-light); font-size: 20px; font-weight: 700; margin-bottom: 15px; display: inline-block; background: var(--accent-blue); padding: 5px 15px; border-radius: 5px; text-transform: uppercase; }
+        .hero-title { font-size: 46px; line-height: 1.15; margin-bottom: 20px; color: var(--accent-blue); text-transform: uppercase; font-weight: 900; }
+        .hero-description { color: var(--text-muted); font-size: 17px; line-height: 1.6; margin-bottom: 30px; font-weight: 600; }
+
+        .hero-buttons { display: flex; gap: 15px; flex-wrap: wrap; }
+        .btn { padding: 14px 30px; border-radius: 5px; font-size: 16px; font-weight: bold; text-decoration: none; transition: all 0.2s ease; cursor: pointer; text-align: center; border: 3px solid var(--accent-blue); }
+        .btn-primary { background-color: var(--accent-blue); color: var(--text-light); box-shadow: 4px 4px 0px rgba(44, 66, 115, 0.3); }
+        .btn-primary:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px rgba(44, 66, 115, 0.5); }
+        .btn-secondary { background-color: transparent; color: var(--accent-blue); }
+        .btn-secondary:hover { background-color: var(--accent-blue); color: var(--text-light); }
+
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+
+        @media (max-width: 768px) {
+            header { width: 100%; border-radius: 0; top: 0; margin: 0; }
+            nav { flex-direction: column; gap: 15px; }
+            .hero-container { flex-direction: column; text-align: center; }
+            .hero-buttons { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <header>
+        <nav>
+            <a href="index.html" class="logo">Starina</a>
+            <div class="nav-links">
+                <a href="index.html" class="active" data-i18n="nav_home">Главная</a>
+                <a href="about.html" data-i18n="nav_about">Обо мне</a>
+                <a href="gallery.html" data-i18n="nav_gallery">Портфолио</a>
+                <a href="prices.html" data-i18n="nav_prices">Прайс-лист</a>
+                <a href="socials.html" data-i18n="nav_socials">Соцсети</a>
+            </div>
+            <div class="lang-switch">
+                <button onclick="setLang('en')" id="btn-en">EN</button>
+                <button onclick="setLang('ru')" id="btn-ru" class="active-lang">RU</button>
+                <button onclick="setLang('uk')" id="btn-uk">UK</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <div class="hero-container">
+            <div class="hero-image">
+                <img src="mascot.png" alt="Starina Mascot" class="mascot">
+            </div>
+            <div class="hero-text">
+                <span class="greeting" data-i18n="hero_greeting">Привет! ✨</span>
+                <h1 class="hero-title" data-i18n="hero_title">Я Starina,<br>VTuber & Художник</h1>
+                <p class="hero-description" data-i18n="hero_desc">Рисую яркие иллюстрации, создаю концепт-арты, адопты и подготавливаю слоистые PSD для Live2D. Заглядывай в моё портфолио!</p>
+                <div class="hero-buttons">
+                    <a href="prices.html" class="btn btn-primary" data-i18n="btn_commission">Заказать арт</a>
+                    <a href="gallery.html" class="btn btn-secondary" data-i18n="btn_portfolio">Галерея работ</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const translations = {
+            ru: { nav_home: "Главная", nav_about: "Обо мне", nav_gallery: "Портфолио", nav_prices: "Прайс-лист", nav_socials: "Соцсети", hero_greeting: "Привет! ✨", hero_title: "Я Starina,<br>VTuber & Художник", hero_desc: "Рисую яркие иллюстрации, создаю концепт-арты, адопты и подготавливаю слоистые PSD для Live2D. Заглядывай в моё портфолио!", btn_commission: "Заказать арт", btn_portfolio: "Галерея работ" },
+            uk: { nav_home: "Головна", nav_about: "Про мене", nav_gallery: "Портфоліо", nav_prices: "Прайс-лист", nav_socials: "Соцмережі", hero_greeting: "Привіт! ✨", hero_title: "Я Starina,<br>VTuber & Художник", hero_desc: "Малюю яскраві ілюстрації, створюю концепт-арти, адопти та готую шаруваті PSD для Live2D. Зазирни до мого портфоліо!", btn_commission: "Замовити арт", btn_portfolio: "Галерея робіт" },
+            en: { nav_home: "Home", nav_about: "About me", nav_gallery: "Portfolio", nav_prices: "Commissions", nav_socials: "Socials", hero_greeting: "Hello! ✨", hero_title: "I'm Starina,<br>VTuber & Artist", hero_desc: "I draw vibrant illustrations, create concept art, adopts, and prepare layered PSDs for Live2D. Check out my portfolio!", btn_commission: "Commission Me", btn_portfolio: "View Gallery" }
+        };
+        function setLang(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) el.innerHTML = translations[lang][key]; 
+            });
+            document.querySelectorAll('.lang-switch button').forEach(btn => btn.classList.remove('active-lang'));
+            document.getElementById(`btn-${lang}`).classList.add('active-lang');
+            localStorage.setItem('preferredLanguage', lang);
+        }
+        document.addEventListener('DOMContentLoaded', () => setLang(localStorage.getItem('preferredLanguage') || 'ru'));
+    </script>
+</body>
+</html>
